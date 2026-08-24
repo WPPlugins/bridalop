@@ -15,15 +15,15 @@ class BridalOp_Platform {
 	/**
 	 * Storefronts this site can actually connect today.
 	 *
-	 * FluentCart support is built on both sides but has never run against a real
-	 * FluentCart install, so it stays behind a flag rather than being offered to
-	 * boutiques. Add this to wp-config.php on a test site to switch it on:
+	 * FluentCart was gated behind BRIDALOP_ENABLE_FLUENTCART while it was
+	 * unproven. It has since been verified end to end against a real store —
+	 * catalogue, variants, prices, stock, images, orders, fulfilment and
+	 * cancellation — so the gate is gone and it is offered like WooCommerce.
 	 *
-	 *     define( 'BRIDALOP_ENABLE_FLUENTCART', true );
-	 *
-	 * The flag exists so it can be proven before it is promised. Shipping it
-	 * untested is what put a FluentCart option in front of people once already,
-	 * where choosing it sent them to BridalOp and bounced them back.
+	 * One caveat belongs with it: FluentCart's own Inventory feature must be
+	 * switched on, or it accepts the stock we push and ignores it, leaving a
+	 * sold gown buyable. That is documented rather than detectable — nothing in
+	 * FluentCart's API reports the setting.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -38,7 +38,7 @@ class BridalOp_Platform {
 			);
 		}
 
-		if ( self::fluentcart_active() && defined( 'BRIDALOP_ENABLE_FLUENTCART' ) && BRIDALOP_ENABLE_FLUENTCART ) {
+		if ( self::fluentcart_active() ) {
 			$out[] = array(
 				'key'   => self::FLUENTCART,
 				'name'  => 'FluentCart',

@@ -1,3 +1,8 @@
+// Builds the admin screen: readable source in admin/src/ -> the bundle in
+// assets/build/. Both ship with the plugin so the two can be compared.
+// Rebuild with: npm install && npm run build
+// No build step is needed to use the plugin.
+
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 

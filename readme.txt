@@ -1,32 +1,38 @@
 === BridalOp ===
 Contributors: bridalop
-Tags: woocommerce, inventory, bridal, ecommerce, stock
+Tags: woocommerce, fluentcart, inventory, bridal, stock
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sell your BridalOp inventory through WooCommerce, with stock kept in step with what's actually on your racks.
+Sell your BridalOp inventory through WooCommerce or FluentCart, with stock kept in step with what's actually on your racks.
 
 == Description ==
 
 BridalOp is bridal boutique management software — appointments, point of sale, inventory, purchase orders and reporting in one place.
 
-This plugin connects your BridalOp account to the store on your own website, so the gowns and accessories you've flagged for online selling appear in your WooCommerce store, and their stock follows what's physically in your shop.
+This plugin connects your BridalOp account to the store on your own website — **WooCommerce or FluentCart** — so the gowns and accessories you've flagged for online selling appear there, and their stock follows what's physically in your shop.
+
+Bridal is unusual: nearly every gown is a single physical item. Sell one twice and somebody has to telephone a bride. So stock is the thing this plugin takes most seriously — a dress sold at your counter stops being buyable online within about ten seconds.
 
 **What it does**
 
-* Publishes products you've marked for online selling in BridalOp
+* Publishes products you've marked for online selling in BridalOp, with their photographs, sizes and prices
 * Keeps store stock matched to the units actually available in your locations
-* Brings website orders back into BridalOp as real sales
+* Brings website orders back into BridalOp as real sales, with the gown taken off your racks
+* Sends refunds and cancellations back the other way, putting the dress back on the racks
+* Marks an order as sent on your website when you send it, so your store emails the customer
 
-**Connecting is one click.** You'll be sent to BridalOp to approve the connection and brought straight back. There are no API keys to generate, copy or paste — the plugin handles that for you, and removes the credentials again if you disconnect.
+**Connecting is one click.**
+
+You'll be sent to BridalOp to approve the connection and brought straight back. There are no API keys to generate, copy or paste — the plugin handles that for you, and removes the credentials again if you disconnect.
 
 == Installation ==
 
-You need a BridalOp account and WooCommerce already running on this site.
+You need a BridalOp account and either WooCommerce or FluentCart already running on this site.
 
 1. Install and activate this plugin
 2. Go to **BridalOp** in your WordPress admin menu
@@ -36,16 +42,6 @@ You need a BridalOp account and WooCommerce already running on this site.
 That is the whole setup. There are no API keys to copy: the plugin creates the store credentials BridalOp needs and hands them over during the connection.
 
 Nothing is published to your store until you tick **Sell online** on a product inside BridalOp.
-
-== Build process ==
-
-The admin screen is a small Vue application. The compiled bundle in `assets/build/` is generated from the readable source in `admin/src/`, which ships with this plugin so the two can be compared.
-
-To rebuild it:
-
-`npm install && npm run build`
-
-The build uses Vite; the configuration is in `vite.config.js`. No build step is required to use the plugin.
 
 == External services ==
 
@@ -71,7 +67,11 @@ Yes. This plugin connects an existing BridalOp account to your website's store, 
 
 = Which store platforms are supported? =
 
-WooCommerce. FluentCart support is being worked on — if the plugin sees FluentCart on your site it will say so, but it can't sync with it yet.
+WooCommerce and FluentCart. If you have both installed the plugin asks you to pick one, because syncing to both would draw two shops down from a single pool of stock and let the same gown sell twice.
+
+= I use FluentCart. Is there anything I need to switch on? =
+
+Yes, and it matters. Turn on FluentCart's own **Inventory** feature before connecting. While it is off, FluentCart accepts the stock levels BridalOp sends and then ignores them — the numbers look right in its product editor, but the shop will still sell a gown that sold months ago, with no warning anywhere. WooCommerce enforces stock as standard, so there is nothing to switch on there.
 
 = Will it publish everything in my inventory? =
 
@@ -83,17 +83,24 @@ Syncing stops and the store credentials BridalOp was given are removed from your
 
 == Screenshots ==
 
-1. Your store is detected automatically. Connecting is one click — there are no keys to copy or paste.
-2. A connected store: what is live on your website, what is still waiting, orders brought in, and recent sync activity.
-3. If you have both WooCommerce and FluentCart installed you choose one, because syncing to both would let the same gown sell twice.
+1. The BridalOp screen before connecting, with your store platform detected automatically
+2. A connected store showing sync status and recent activity
+3. The warning shown when your site's scheduler is not running
 
 == Upgrade Notice ==
 
-= 1.0.3 =
-Adds FluentCart support alongside WooCommerce. If you use FluentCart, turn on its
-Inventory feature before connecting — otherwise stock is accepted and ignored.
+= 1.0.4 =
+FluentCart is now available to everyone alongside WooCommerce. If you use
+FluentCart, turn on its Inventory feature before connecting — otherwise stock is
+accepted and ignored, and sold gowns stay buyable.
 
 == Changelog ==
+
+= 1.0.4 =
+* FluentCart is now offered to everyone. It was previously hidden while it was
+  being proven against a real store; it has been, so the gate is gone.
+* Rewrote the plugin description, which still described WooCommerce as the only
+  supported store.
 
 = 1.0.3 =
 * Fixed: the service terms and privacy links pointed at pages that did not exist.
