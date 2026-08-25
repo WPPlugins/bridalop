@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       BridalOp
+ * Plugin Name:       BridalOp – Bridal Shop Inventory, Stock & Order Sync for WooCommerce & FluentCart
  * Plugin URI:        https://bridalop.com/integrations/woocommerce/
- * Description:       Sell your BridalOp inventory through WooCommerce, and keep stock in step with what's actually on your racks.
- * Version:           1.0.4
+ * Description:       Sell your BridalOp inventory through WooCommerce or FluentCart, and keep stock in step with what's actually on your racks.
+ * Version:           1.0.5
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            BridalOp
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BRIDALOP_VERSION', '1.0.4' );
+define( 'BRIDALOP_VERSION', '1.0.5' );
 define( 'BRIDALOP_FILE', __FILE__ );
 define( 'BRIDALOP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BRIDALOP_URL', plugin_dir_url( __FILE__ ) );

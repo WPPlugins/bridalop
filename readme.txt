@@ -1,10 +1,10 @@
-=== BridalOp ===
+=== BridalOp – Bridal Shop Inventory, Stock & Order Sync for WooCommerce & FluentCart ===
 Contributors: bridalop
 Tags: woocommerce, fluentcart, inventory, bridal, stock
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,12 +89,21 @@ Syncing stops and the store credentials BridalOp was given are removed from your
 
 == Upgrade Notice ==
 
+= 1.0.5 =
+A clearer name in the plugin directory. Nothing to do — the plugin itself is
+unchanged, and your connection and settings carry over untouched.
+
 = 1.0.4 =
 FluentCart is now available to everyone alongside WooCommerce. If you use
 FluentCart, turn on its Inventory feature before connecting — otherwise stock is
 accepted and ignored, and sold gowns stay buyable.
 
 == Changelog ==
+
+= 1.0.5 =
+* The directory listing now says what the plugin does. It was titled "BridalOp",
+  which tells a boutique owner searching for a way to sell their gowns online
+  precisely nothing. No functional change.
 
 = 1.0.4 =
 * FluentCart is now offered to everyone. It was previously hidden while it was
