@@ -4,7 +4,7 @@ Tags: woocommerce, fluentcart, inventory, bridal, stock
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,18 @@ FluentCart, turn on its Inventory feature before connecting — otherwise stock 
 accepted and ignored, and sold gowns stay buyable.
 
 == Changelog ==
+
+= 1.0.6 =
+* Fixed a second and subsequent refund on a WooCommerce order being recorded
+  for too much. The running total refunded on the order was being sent instead
+  of the amount of the refund just made, so refunding $1,000 and then $500 on a
+  gown was recorded in BridalOp as $2,500 returned rather than $1,500.
+* Refunds now carry their own id when they are sent to BridalOp. A webhook can
+  be delivered more than once, and without an id there was nothing to tell a
+  repeat delivery apart from a second genuine refund of the same amount — so
+  the same refund could be recorded twice against an order.
+* FluentCart refunds now return only the items that refund covered, where
+  FluentCart reports them, rather than every item refunded on the order so far.
 
 = 1.0.5 =
 * The directory listing now says what the plugin does. It was titled "BridalOp",

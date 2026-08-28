@@ -58,8 +58,22 @@ class BridalOp_Orders {
 			return;
 		}
 
+		// Two different figures, and the difference is money.
+		//
+		// get_total_refunded() is the running total across every refund on the
+		// order; get_amount() is this one refund. BridalOp records each refund
+		// it is told about as its own line, so sending the running total banked
+		// it again on every subsequent refund — $1,000 then $500 on a gown was
+		// recorded as $2,500 returned instead of $1,500.
+		//
+		// The lines just below always described this refund alone, which is
+		// what gave the mismatch away.
+		$this_refund    = (float) $refund->get_amount();
 		$refunded_total = (float) $order->get_total_refunded();
-		$is_full        = $refunded_total >= (float) $order->get_total();
+
+		// Fullness is the one thing that does want the running total — a
+		// second partial refund can be what finally settles the order.
+		$is_full = $refunded_total >= (float) $order->get_total();
 
 		$lines = array();
 
@@ -80,7 +94,17 @@ class BridalOp_Orders {
 		$this->post_refund(
 			array(
 				'external_id'    => (string) $order_id,
-				'refunded_cents' => $this->cents( $refunded_total ),
+				// The refund's own id, so BridalOp can tell a redelivered
+				// webhook from a second genuine refund of the same amount.
+				// The writeback guard above only covers refunds we caused;
+				// this covers the same refund arriving twice, which is a
+				// separate way to bank a customer's money twice over.
+				//
+				// Deliberately the bare Woo refund id, because that is exactly
+				// what WooProvider::refundOrder hands back and BridalOp stores
+				// — the two have to be the same string to match.
+				'refund_id'      => (string) $refund_id,
+				'refunded_cents' => $this->cents( $this_refund ),
 				'is_full_refund' => $is_full,
 				'lines'          => $lines,
 			)
@@ -105,9 +129,38 @@ class BridalOp_Orders {
 			return;
 		}
 
-		$refunded_items  = isset( $data['refunded_items'] ) ? $data['refunded_items'] : array();
+		// Prefer the items this refund added. The event carries both lists, and
+		// a key named new_refunded_items only earns its name if refunded_items
+		// is the running total — in which case a second partial refund would
+		// put the first gown back on the racks all over again, the same way the
+		// Woo branch was double-counting the money.
+		//
+		// Falls back rather than trusting that reading outright. Restocking one
+		// gown twice is a bad day; not restocking at all is the failure this
+		// listener exists to prevent, so an empty or absent list must never be
+		// taken as "nothing to return". Wants confirming against a real
+		// FluentCart store.
+		$new_items      = isset( $data['new_refunded_items'] ) ? $data['new_refunded_items'] : array();
+		$refunded_items = ! empty( $new_items )
+			? $new_items
+			: ( isset( $data['refunded_items'] ) ? $data['refunded_items'] : array() );
+
 		$refunded_amount = isset( $data['refunded_amount'] ) ? $data['refunded_amount'] : 0;
 		$type            = isset( $data['type'] ) ? $data['type'] : 'partial';
+
+		// The transaction the refund was recorded against. Sent so BridalOp can
+		// recognise a redelivery of this same refund instead of banking it a
+		// second time.
+		//
+		// Unlike the Woo branch, this is not guaranteed to equal the id
+		// FluentCartProvider::refundOrder hands back, so it is not relied on to
+		// suppress the echo of a refund BridalOp itself issued — only to make a
+		// repeat delivery of this event harmless. Worth verifying against a real
+		// FluentCart site before treating the echo as covered.
+		$transaction    = isset( $data['transaction'] ) ? $data['transaction'] : null;
+		$transaction_id = is_object( $transaction ) && ! empty( $transaction->id )
+			? (string) $transaction->id
+			: null;
 
 		if ( $this->is_our_writeback( (int) $order->id ) ) {
 			return;
@@ -130,13 +183,22 @@ class BridalOp_Orders {
 		}
 
 		$this->post_refund(
-			array(
-				'external_id'    => (string) $order->id,
-				// Already cents. FluentCart keeps every money value in minor
-				// units, so there is nothing to convert and nothing to round.
-				'refunded_cents' => (int) $refunded_amount,
-				'is_full_refund' => 'full' === $type,
-				'lines'          => $lines,
+			array_filter(
+				array(
+					'external_id'    => (string) $order->id,
+					'refund_id'      => $transaction_id,
+					// Already cents. FluentCart keeps every money value in minor
+					// units, so there is nothing to convert and nothing to round.
+					'refunded_cents' => (int) $refunded_amount,
+					'is_full_refund' => 'full' === $type,
+					'lines'          => $lines,
+				),
+				// Drop refund_id when the event carried no transaction rather
+				// than sending null — is_full_refund is a legitimate false and
+				// must survive, so this filters on null specifically.
+				static function ( $value ) {
+					return null !== $value;
+				}
 			)
 		);
 	}
