@@ -46,6 +46,13 @@ class BridalOp_Heartbeat {
 	 */
 	const INTERVAL = HOUR_IN_SECONDS;
 
+	/**
+	 * Sooner while someone is at the checkout, so turning gift cards on or off
+	 * in BridalOp shows there within a few minutes.
+	 */
+	const CHECKOUT_TRANSIENT = 'bridalop_heartbeat_checkout';
+	const CHECKOUT_INTERVAL  = 5 * MINUTE_IN_SECONDS;
+
 	public function hooks() {
 		add_action( 'shutdown', array( $this, 'on_shutdown' ), 100 );
 
@@ -69,7 +76,7 @@ class BridalOp_Heartbeat {
 	 * we can close their connection first and take our time.
 	 */
 	public function on_shutdown() {
-		if ( ! $this->claim() ) {
+		if ( ! $this->claim( function_exists( 'is_checkout' ) && did_action( 'wp' ) && is_checkout() ) ) {
 			return;
 		}
 
@@ -78,11 +85,19 @@ class BridalOp_Heartbeat {
 		//
 		// Only safe here. Called mid-request it would flush and close the
 		// response before the page — or a REST payload — had been written.
+		$let_go = true;
+
 		if ( function_exists( 'fastcgi_finish_request' ) ) {
 			fastcgi_finish_request();
+		} elseif ( function_exists( 'litespeed_finish_request' ) ) {
+			litespeed_finish_request();
+		} else {
+			$let_go = false;
 		}
 
-		$this->send();
+		// With the visitor gone there is time to hear the answer, which is how
+		// this site learns whether the shop takes gift cards.
+		$this->send( $let_go );
 	}
 
 	/**
@@ -90,8 +105,13 @@ class BridalOp_Heartbeat {
 	 * Non-blocking, so it costs about as much as opening a socket.
 	 */
 	public function maybe_send() {
-		if ( $this->claim() ) {
-			$this->send();
+		// The scheduled one always goes. It is hourly by itself, and on servers
+		// that can't let a visitor go early it is the only one that waits to
+		// hear the answer.
+		$scheduled = wp_doing_cron();
+
+		if ( $this->claim() || $scheduled ) {
+			$this->send( $scheduled );
 		}
 	}
 
@@ -102,9 +122,10 @@ class BridalOp_Heartbeat {
 	 * finishing in the same moment would otherwise both send, and on a busy
 	 * shop that is a small stampede against BridalOp every hour.
 	 *
+	 * @param bool $at_checkout Whether this visitor is on the checkout page.
 	 * @return bool
 	 */
-	private function claim() {
+	private function claim( $at_checkout = false ) {
 		if ( ! BridalOp_Connection::is_connected() ) {
 			return false;
 		}
@@ -116,7 +137,9 @@ class BridalOp_Heartbeat {
 		// boutique had already updated.
 		$fresh_build = get_option( self::OPT_VERSION ) !== BRIDALOP_VERSION;
 
-		if ( ! $fresh_build && get_transient( self::TRANSIENT ) ) {
+		$due = $at_checkout ? ! get_transient( self::CHECKOUT_TRANSIENT ) : ! get_transient( self::TRANSIENT );
+
+		if ( ! $fresh_build && ! $due ) {
 			return false;
 		}
 
@@ -125,6 +148,7 @@ class BridalOp_Heartbeat {
 		// heartbeat that stops because a transient wouldn't save is a false
 		// alarm telling a boutique her orders are broken when they aren't.
 		set_transient( self::TRANSIENT, 1, self::INTERVAL );
+		set_transient( self::CHECKOUT_TRANSIENT, 1, self::CHECKOUT_INTERVAL );
 
 		return true;
 	}
@@ -174,6 +198,12 @@ class BridalOp_Heartbeat {
 
 		if ( is_wp_error( $response ) ) {
 			return $response;
+		}
+
+		$answer = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( is_array( $answer ) && isset( $answer['gift_cards'] ) ) {
+			BridalOp_Gift_Cards::remember( $answer['gift_cards'] );
 		}
 
 		update_option( 'bridalop_heartbeat_last', time(), false );

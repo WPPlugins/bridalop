@@ -3,7 +3,7 @@
  * Plugin Name:       BridalOp – Bridal Shop Inventory, Stock & Order Sync for WooCommerce & FluentCart
  * Plugin URI:        https://bridalop.com/integrations/woocommerce/
  * Description:       Sell your BridalOp inventory through WooCommerce or FluentCart, and keep stock in step with what's actually on your racks.
- * Version:           1.0.6
+ * Version:           1.1.0
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            BridalOp
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BRIDALOP_VERSION', '1.0.6' );
+define( 'BRIDALOP_VERSION', '1.1.0' );
 define( 'BRIDALOP_FILE', __FILE__ );
 define( 'BRIDALOP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BRIDALOP_URL', plugin_dir_url( __FILE__ ) );
@@ -36,6 +36,7 @@ require_once BRIDALOP_PATH . 'includes/class-bridalop-connection.php';
 require_once BRIDALOP_PATH . 'includes/class-bridalop-connect.php';
 require_once BRIDALOP_PATH . 'includes/class-bridalop-health.php';
 require_once BRIDALOP_PATH . 'includes/class-bridalop-orders.php';
+require_once BRIDALOP_PATH . 'includes/class-bridalop-gift-cards.php';
 require_once BRIDALOP_PATH . 'includes/class-bridalop-heartbeat.php';
 require_once BRIDALOP_PATH . 'includes/class-bridalop-rest.php';
 require_once BRIDALOP_PATH . 'includes/class-bridalop-admin.php';
@@ -62,6 +63,7 @@ function bridalop_boot() {
 	( new BridalOp_Connect() )->hooks();
 	( new BridalOp_Health() )->hooks();
 	( new BridalOp_Orders() )->hooks();
+	( new BridalOp_Gift_Cards() )->hooks();
 	( new BridalOp_Heartbeat() )->hooks();
 	( new BridalOp_Rest() )->hooks();
 	( new BridalOp_Admin() )->hooks();

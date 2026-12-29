@@ -40,10 +40,12 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 	delete_option( 'bridalop_token' );
 	delete_option( 'bridalop_settings' );
+	delete_option( 'bridalop_gift_cards' );
 	delete_option( 'bridalop_woo_key_id' );
 	delete_option( 'bridalop_app_password_uuid' );
 	delete_transient( 'bridalop_pending_connect' );
 	delete_transient( 'bridalop_heartbeat_sent' );
+	delete_transient( 'bridalop_heartbeat_checkout' );
 	delete_option( 'bridalop_heartbeat_version' );
 	delete_option( 'bridalop_heartbeat_last' );
 	delete_option( 'bridalop_cron_last_ping' );

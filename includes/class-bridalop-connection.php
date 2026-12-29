@@ -58,6 +58,7 @@ class BridalOp_Connection {
 
 		delete_option( self::OPT_TOKEN );
 		delete_option( self::OPT_SETTINGS );
+		delete_option( BridalOp_Gift_Cards::OPT_ENABLED );
 	}
 
 	/**

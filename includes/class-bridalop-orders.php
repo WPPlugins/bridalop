@@ -287,6 +287,23 @@ class BridalOp_Orders {
 			return;
 		}
 
+		// An order a gift card paid for in full has nothing to refund here, so
+		// WooCommerce makes no refund and on_woo_refund never hears about it.
+		// The gift card still has to be given back.
+		if ( 'refunded' === $to && $order && 0 === $this->cents( $order->get_total() ) && BridalOp_Gift_Cards::on_order( $order ) ) {
+			if ( ! $this->is_our_writeback( $order_id ) ) {
+				$this->post_refund(
+					array(
+						'external_id'    => (string) $order_id,
+						'refunded_cents' => 0,
+						'is_full_refund' => true,
+					)
+				);
+			}
+
+			return;
+		}
+
 		if ( ! in_array( $to, self::PAID_STATUSES, true ) ) {
 			return;
 		}
@@ -543,6 +560,7 @@ class BridalOp_Orders {
 
 		if ( 200 === $code ) {
 			self::set_order_meta( $order_id, '_bridalop_synced_at', current_time( 'mysql' ) );
+			BridalOp_Gift_Cards::forget_codes( $order_id );
 
 			// Clear the retry net — it exists only for the failure case.
 			$scheduled = wp_next_scheduled( 'bridalop_send_order', array( $order_id ) );
@@ -678,11 +696,24 @@ class BridalOp_Orders {
 			return null;
 		}
 
+		$gift_cards = BridalOp_Gift_Cards::on_order( $order );
+
 		return array(
 			'external_id'      => (string) $order->get_id(),
 			'external_number'  => (string) $order->get_order_number(),
 			'currency'         => $order->get_currency(),
-			'total_cents'      => $this->cents( $order->get_total() ),
+			// WooCommerce's total is what was left to charge after the gift
+			// cards. BridalOp wants the sale: the full price, and how it was paid.
+			'total_cents'      => $this->cents( $order->get_total() ) + BridalOp_Gift_Cards::sum( $gift_cards ),
+			'gift_cards'       => array_map(
+				static function ( $card ) {
+					return array(
+						'code'         => (string) $card['code'],
+						'amount_cents' => (int) $card['amount_cents'],
+					);
+				},
+				$gift_cards
+			),
 			'tax_cents'        => $this->cents( $order->get_total_tax() ),
 			'shipping_cents'   => $this->cents( $order->get_shipping_total() ),
 			'discount_cents'   => $this->cents( $order->get_discount_total() ),

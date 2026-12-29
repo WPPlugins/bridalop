@@ -1,0 +1,25 @@
+.bridalop-gift-card { margin: 0 0 1.5em; }
+.bridalop-gift-card label { display: block; margin-bottom: .4em; }
+.bridalop-gift-card__row { display: flex; gap: .5em; align-items: stretch; }
+.bridalop-gift-card__row input.input-text { flex: 1 1 auto; min-width: 0; padding: .7em; line-height: normal; }
+.bridalop-gift-card__row input { flex: 1 1 auto; min-width: 0; }
+.bridalop-gift-card__row button { flex: 0 0 auto; }
+.bridalop-gift-card__message { margin: .5em 0 0; color: #b32d2e; }
+.bridalop-gift-card__message:empty { display: none; }
+.bridalop-gift-card__remove,
+.bridalop-gift-card__remove:hover {
+	margin-left: .5em; padding: 0; border: 0; background: none; color: inherit;
+	font: inherit; font-size: .875em; text-decoration: underline; cursor: pointer;
+}
+
+/* Block cart and checkout */
+.bridalop-gift-card--blocks { margin: 0; }
+.wc-block-checkout__sidebar .wc-block-components-totals-wrapper.bridalop-gift-card--checkout,
+.wp-block-woocommerce-checkout .slot-wrapper .wc-block-components-totals-wrapper.bridalop-gift-card--checkout { padding: 16px; }
+.bridalop-gift-card--blocks .bridalop-gift-card__row input {
+	padding: 0 12px; height: 50px; border: 1px solid rgba(17, 17, 17, .48); border-radius: 4px;
+	background: #fff; color: #2b2d2f; font: inherit; box-sizing: border-box;
+}
+.bridalop-gift-card--blocks .bridalop-gift-card__row button { height: 50px; padding: 0 18px; }
+.bridalop-gift-card__line { display: flex; justify-content: space-between; gap: 1em; margin-top: 12px; }
+.bridalop-gift-card__line:first-child { margin-top: 0; }

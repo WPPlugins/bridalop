@@ -132,6 +132,10 @@ class BridalOp_Rest {
 			);
 		}
 
+		if ( isset( $decoded['settings']['gift_cards'] ) ) {
+			BridalOp_Gift_Cards::remember( $decoded['settings']['gift_cards'] );
+		}
+
 		return rest_ensure_response( $decoded );
 	}
 }
